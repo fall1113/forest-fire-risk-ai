@@ -308,10 +308,6 @@ section[data-testid="stSidebar"] .stButton button[kind="primary"] {background:#2
 .reco-box b {font-weight:800;color:#675026;}
 .result-title {font-family:'Plus Jakarta Sans',sans-serif;color:#193f2b;font-weight:800;font-size:1.58rem;}
 .footer-a {text-align:center;color:#8b9b90;font-size:.67rem;padding:21px 0 5px;}
-.metric-pair {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.metric-pair>div {padding:13px;background:#f4f8f3;border-radius:12px;}
-.metric-pair small {color:#789081;font-weight:700;display:block;font-size:.72rem;}
-.metric-pair b {color:#235943;font-family:'Plus Jakarta Sans',sans-serif;font-size:1.58rem;}
 /* Tablet & smaller laptops */
 @media(max-width:1120px) {
  section[data-testid="stSidebar"] {min-width:210px!important;max-width:210px!important;}
@@ -456,7 +452,7 @@ with st.sidebar:
     st.markdown('<div class="sidecaption">NAVIGASI SISTEM</div>', unsafe_allow_html=True)
     for title, symbol in (
         ('Dashboard','◈'),('Analisis Baru','📷'),
-        ('Riwayat Analisis','◷'),('Evaluasi Model','▥'),('Tentang Sistem','ⓘ'),
+        ('Riwayat Analisis','◷'),('Tentang Sistem','ⓘ'),
     ):
         st.button(f'{symbol}   {title}', key='nav_a_'+title,
                   on_click=change_page,args=(title,),use_container_width=True,
@@ -465,6 +461,9 @@ with st.sidebar:
                 '<br><b>SUMBER CUACA</b><br>Open-Meteo API'
                 '<br><b>STATUS</b><br>Prototipe akademik</div>', unsafe_allow_html=True)
 
+# Antisipasi state tersimpan dari versi sebelumnya.
+if st.session_state['a_page'] not in ('Dashboard', 'Analisis Baru', 'Riwayat Analisis', 'Tentang Sistem'):
+    st.session_state['a_page'] = 'Dashboard'
 page = st.session_state['a_page']
 
 if page == 'Riwayat Analisis':
@@ -483,28 +482,6 @@ if page == 'Riwayat Analisis':
             st.info('Belum ada riwayat. Pilih Dashboard atau Analisis Baru untuk memulai.')
     st.stop()
 
-if page == 'Evaluasi Model':
-    st.markdown('<div class="result-title">Evaluasi Model Machine Learning V7</div>',unsafe_allow_html=True)
-    st.caption('Performa internal model klasifikasi serasah; bukan akurasi risiko kebakaran.')
-    with st.container(border=True):
-        st.markdown('<div class="metric-pair"><div><small>Validation accuracy</small><b>77,69%</b></div>'
-                    '<div><small>Testing accuracy internal</small><b>77,50%</b></div></div>',unsafe_allow_html=True)
-        st.markdown('**Indikator evaluasi tambahan**')
-        st.write('Validation macro F1 **76,77%** · Testing internal macro F1 **76,27%**.')
-        st.write('Dataset final **850 gambar** setelah audit; '
-                 'Eksperimen menggunakan **609 training**, **121 validation**, dan **120 testing internal**.')
-        st.info('Target pengembangan akurasi ≥80% pada testing belum tercapai. Testing internal bukan uji lapangan independen.')
-    with st.container(border=True):
-        st.markdown('#### Confusion matrix — Testing internal V7')
-        cm=pd.DataFrame(
-            [[42,3,6],[0,29,4],[5,9,22]],
-            index=['Aktual Banyak','Aktual Minim','Aktual Sedang'],
-            columns=['Prediksi Banyak','Prediksi Minim','Prediksi Sedang']
-        )
-        st.dataframe(cm,use_container_width=True)
-        st.caption('Benar: 42 Banyak, 29 Minim, 22 Sedang (total 93 dari 120 gambar).')
-    st.stop()
-
 if page == 'Tentang Sistem':
     st.markdown('<div class="result-title">Tentang Forest Fire Risk AI</div>',unsafe_allow_html=True)
     with st.container(border=True):
@@ -519,8 +496,7 @@ if page == 'Tentang Sistem':
     with st.container(border=True):
         st.markdown('### Informasi model aktif')
         st.write('**Model:** MobileNetV3Small V7 · **Input:** RGB 224×224 px, rentang piksel 0–255.')
-        st.write('**Urutan output:** Banyak, Minim, Sedang. **Dataset sumber:** 850 gambar.')
-        st.write('**Validation accuracy:** 77,69%. **Testing accuracy internal:** 77,50%.')
+        st.write('**Klasifikasi:** Minim, Sedang, dan Banyak berdasarkan citra tutupan serasah.')
         st.warning('Model belum tervalidasi dengan foto lapangan independen. Indeks bukan sistem peringatan kebakaran resmi.')
     st.stop()
 
@@ -639,7 +615,7 @@ with ai_col:
                         f'Selisih dua kelas teratas hanya {gap:.1f} poin persentase. '
                         'Periksa foto serta kondisi lapangan sebelum menggunakan hasil.'
                     )
-                st.caption('Confidence adalah skor keluaran model, bukan akurasi model atau probabilitas kebakaran.')
+                st.caption('Confidence menunjukkan keyakinan keluaran model untuk kelas prediksi, bukan probabilitas kebakaran.')
             except Exception as exc:
                 st.error('Model V7 tidak berhasil dijalankan.')
                 with st.expander('Detail kesalahan'):
@@ -699,10 +675,5 @@ with action_col:
                 })
                 st.success('Hasil berhasil disimpan pada riwayat sesi.')
 
-st.markdown('<div class="info-strip"><b>Catatan akademik.</b> Model V7: accuracy validasi '
-            '<b>77,69%</b>; accuracy testing internal <b>77,50%</b>. '
-            'Indeks bersifat heuristik, bukan prediksi atau peringatan resmi kebakaran. '
-            'Hasil memerlukan verifikasi lapangan sebelum digunakan untuk keputusan.</div>',
-            unsafe_allow_html=True)
 st.markdown('<div class="footer-a">FOREST FIRE RISK AI · ENVIRONMENTAL COMMAND CENTER · MOBILENETV3SMALL / V7 · PROTOTIPE AKADEMIK</div>',
             unsafe_allow_html=True)
