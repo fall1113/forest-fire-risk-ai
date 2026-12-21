@@ -1,105 +1,200 @@
 # Forest Fire Risk AI
 
-**Sistem Klasifikasi Tingkat Serasah Daun Menggunakan Deep Learning Berbasis CNN MobileNetV3Small**
+**Sistem Klasifikasi Tingkat Serasah Daun Berbasis CNN MobileNetV3Small dan Estimasi Indeks Kerawanan Lingkungan**
 
-## Deskripsi Proyek
+## 1. Deskripsi Proyek
 
-Forest Fire Risk AI merupakan aplikasi berbasis web yang dikembangkan untuk mengklasifikasikan tingkat banyaknya serasah daun melalui analisis citra digital menggunakan metode Deep Learning serta mengestimasi indeks kerawanan lingkungan dengan data cuaca dari Open-Meteo API.
+**Forest Fire Risk AI** merupakan prototipe aplikasi web berbasis **Streamlit** untuk mengklasifikasikan tingkat banyaknya serasah daun dari citra digital dan menampilkan estimasi **Indeks Kerawanan Lingkungan (0–100)** berdasarkan informasi visual serasah dan parameter cuaca di lokasi pengamatan.
 
-Sistem menggunakan arsitektur Convolutional Neural Network (CNN) MobileNetV3Small dengan pendekatan *transfer learning* dan *fine-tuning*. Model dilatih menggunakan TensorFlow dan Keras, kemudian diintegrasikan ke aplikasi web interaktif menggunakan Streamlit.
+Klasifikasi citra memanfaatkan **Convolutional Neural Network (CNN)** dengan arsitektur **MobileNetV3Small**, menggunakan pendekatan *transfer learning* dan *fine-tuning*. Model dikembangkan dengan **TensorFlow/Keras** dan dijalankan untuk inferensi pada aplikasi Streamlit. Data cuaca diperoleh melalui **Open-Meteo API**, sedangkan **Folium** digunakan untuk mendukung pemilihan lokasi melalui peta interaktif.
 
-Hasil klasifikasi dibagi menjadi tiga kategori:
+Model membedakan tiga kategori serasah:
 
-- **Minim:** Citra menunjukkan jumlah serasah daun relatif sedikit.
-- **Sedang:** Citra menunjukkan jumlah serasah daun pada tingkat menengah.
-- **Banyak:** Citra menunjukkan jumlah serasah daun relatif banyak.
+| Kelas | Interpretasi |
+|---|---|
+| **Minim** | Serasah daun yang tampak pada citra relatif sedikit. |
+| **Sedang** | Serasah daun yang tampak pada citra berada pada tingkat menengah. |
+| **Banyak** | Serasah daun yang tampak pada citra relatif banyak. |
 
-Klasifikasi ini digunakan sebagai indikator visual kondisi serasah. Hasil prediksi tidak dapat dijadikan satu-satunya dasar untuk menentukan risiko kebakaran hutan secara keseluruhan.
+> **Catatan ilmiah:** Kelas serasah dan Indeks Kerawanan Lingkungan adalah **indikator pendukung yang bersifat eksperimental**, bukan hasil pengukuran langsung probabilitas kebakaran atau sistem peringatan dini kebakaran hutan yang telah tervalidasi.
 
-## Live Demo
+## 2. Live Demo
 
-Aplikasi dapat diakses langsung secara online melalui tautan berikut:  
-🔗 **https://forest-fire-risk-ai-gqm69kyqs5kapgnvrc3esr.streamlit.app/**
+Akses aplikasi melalui:
 
-## Teknologi yang Digunakan
+**[Forest Fire Risk AI — Streamlit](https://forest-fire-risk-ai-gqm69kyqs5kapgnvrc3esr.streamlit.app/)**
+
+> Jika aplikasi tidak dapat dibuka atau sedang tidak aktif, jalankan versi lokal melalui petunjuk instalasi di bawah. Tautan ini merupakan alamat deployment yang dicantumkan dalam dokumentasi proyek.
+
+## 3. Teknologi yang Digunakan
 
 | Teknologi | Fungsi |
 |---|---|
-| Python | Bahasa pemrograman utama |
-| TensorFlow & Keras | Pengembangan dan inferensi model Deep Learning |
-| MobileNetV3Small | Arsitektur CNN untuk klasifikasi citra serasah |
-| Streamlit | Antarmuka aplikasi dashboard berbasis web |
-| Open-Meteo API | Pengambilan data cuaca aktual di lokasi pengamatan |
-| Folium | Peta interaktif pemilihan titik koordinat pengamatan |
-| Google Colab | Lingkungan pelatihan model |
+| **Python** | Bahasa pemrograman utama aplikasi. |
+| **TensorFlow & Keras** | Pengembangan model, pemuatan model, dan inferensi Deep Learning. |
+| **MobileNetV3Small** | Arsitektur CNN untuk klasifikasi citra serasah daun. |
+| **Streamlit** | Antarmuka dashboard berbasis web. |
+| **Open-Meteo API** | Penyedia data cuaca berdasarkan koordinat pengamatan. |
+| **Folium** | Visualisasi peta interaktif dan dukungan pemilihan lokasi. |
+| **Google Colab** | Lingkungan pengembangan dan pelatihan model. |
 
-## Instalasi dan Menjalankan Aplikasi Secara Lokal
+## 4. Metode Machine Learning
 
-### 1. Clone Repository
+Model klasifikasi menggunakan **MobileNetV3Small (V7)** dengan bobot awal pralatih **ImageNet**. Pendekatan *transfer learning* digunakan untuk memanfaatkan representasi fitur yang telah dipelajari, sedangkan *fine-tuning* digunakan untuk menyesuaikan sebagian parameter model terhadap dataset serasah daun.
+
+Konfigurasi yang digunakan dalam pengembangan model:
+
+- **Input citra:** RGB, ukuran **224 × 224 piksel**.
+- **Arsitektur:** MobileNetV3Small.
+- **Pendekatan pelatihan:** *Transfer learning* dan *fine-tuning*.
+- **Optimizer:** Adam.
+- **Loss function:** Sparse Categorical Crossentropy.
+- **Keluaran klasifikasi:** **Minim**, **Sedang**, dan **Banyak**.
+- **Format model:** `.keras`.
+
+Lokasi file model yang dirujuk dalam dokumentasi proyek:
+
+```text
+models_V7/mobilenetv3_v7_finetuned_best.keras
+```
+
+**Penting:** File model harus tersedia pada path yang benar atau disediakan melalui mekanisme pemuatan model yang diterapkan pada source code. Urutan label, normalisasi citra, dan proses preprocessing saat inferensi harus konsisten dengan proses pelatihan.
+
+## 5. Instalasi dan Menjalankan Aplikasi Secara Lokal
+
+### 5.1 Persyaratan
+
+Sebelum instalasi, siapkan:
+
+- **Python** dengan versi yang sesuai dengan dependensi proyek dan model TensorFlow/Keras.
+- **Git** untuk mengunduh repository.
+- **Koneksi internet** untuk mengakses Open-Meteo API.
+- Browser modern, seperti Chrome, Edge, atau Firefox.
+
+### 5.2 Clone repository
+
+Buka Terminal, Command Prompt, atau PowerShell, kemudian jalankan:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/fall1113/forest-fire-risk-ai.git
 cd forest-fire-risk-ai
 ```
 
-### 2. Membuat Virtual Environment
+### 5.3 Membuat virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Aktivasi untuk Windows:
+Aktifkan lingkungan virtual sesuai sistem operasi:
 
-```bash
-.venv\Scripts\activate
+**Windows — Command Prompt (CMD):**
+
+```cmd
+.venv\Scripts\activate.bat
 ```
 
-Aktivasi untuk Linux/macOS:
+**Windows — PowerShell:**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux/macOS:**
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 3. Instalasi Library
+> Pada sebagian sistem, perintah Python menggunakan `python3` alih-alih `python`. Jika aktivasi PowerShell dibatasi kebijakan eksekusi, gunakan Command Prompt atau sesuaikan kebijakan di perangkat milik sendiri.
+
+### 5.4 Instalasi dependency
+
+Dengan virtual environment aktif, jalankan:
 
 ```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 4. Menjalankan Aplikasi
+> Pastikan `requirements.txt` tersedia dan memuat library yang benar-benar digunakan oleh aplikasi. Versi paket sebaiknya konsisten dengan lingkungan pengembangan/pelatihan model.
+
+### 5.5 Menjalankan aplikasi
+
+Jika entrypoint proyek bernama `app.py`, jalankan:
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Aplikasi secara default dapat diakses melalui browser di:
+Buka browser dan akses:
 
-`http://localhost:8501`
+**http://localhost:8501**
 
-## Cara Penggunaan
+Jika aplikasi menggunakan nama atau lokasi entrypoint yang berbeda, sesuaikan perintah tersebut dengan source code repository.
 
-1. Buka tautan Live Demo atau jalankan aplikasi secara lokal melalui Streamlit.
-2. Tentukan titik koordinat lokasi pengamatan melalui input manual, GPS, atau peta interaktif.
-3. Periksa indikator cuaca aktual (suhu, kelembapan, kecepatan angin, dan curah hujan 24 jam) yang dimuat otomatis.
-4. Unggah foto atau ambil gambar permukaan tanah/serasah daun dengan format JPG, JPEG, atau PNG.
-5. Sistem akan memproses gambar dan menampilkan hasil klasifikasi (**Minim**, **Sedang**, atau **Banyak**) beserta skor **Indeks Kerawanan Lingkungan** (0–100).
+### 5.6 Menghentikan aplikasi
 
-## Metode Machine Learning
+Kembali ke terminal, lalu tekan **`Ctrl + C`**. Untuk keluar dari virtual environment, jalankan `deactivate`.
 
-Model dikembangkan menggunakan **MobileNetV3Small (V7)** yang telah memiliki bobot pralatih dari ImageNet. Pendekatan *transfer learning* dimanfaatkan untuk melakukan ekstraksi fitur citra, sedangkan *fine-tuning* digunakan untuk menyesuaikan model dengan karakteristik dataset serasah daun.
+## 6. Panduan Penggunaan Aplikasi
 
-Citra diproses menggunakan ukuran masukan **224 × 224 piksel** dalam format RGB. Proses pelatihan menggunakan optimizer Adam dan fungsi loss Sparse Categorical Crossentropy. Model hasil pelatihan disimpan dalam format `.keras` (`models_V7/mobilenetv3_v7_finetuned_best.keras`) dan digunakan untuk menjalankan inferensi pada aplikasi Streamlit.
+1. **Buka aplikasi** melalui tautan Live Demo atau alamat lokal `http://localhost:8501`.
+2. **Pilih lokasi pengamatan** melalui input koordinat manual, GPS (jika fitur dan izin browser tersedia), atau peta interaktif.
+3. **Periksa informasi cuaca** yang ditampilkan untuk lokasi terpilih, seperti suhu, kelembapan, kecepatan angin, dan curah hujan dalam 24 jam sesuai implementasi aplikasi.
+4. **Siapkan citra serasah daun** yang cukup jelas dan mewakili permukaan tanah pada lokasi pengamatan.
+5. **Unggah foto** dengan format JPG/JPEG/PNG atau gunakan pengambilan gambar jika fitur kamera tersedia.
+6. **Jalankan analisis** melalui kontrol prediksi yang tersedia pada aplikasi.
+7. **Baca hasil klasifikasi CNN:** **Minim**, **Sedang**, atau **Banyak**.
+8. **Amati Indeks Kerawanan Lingkungan (0–100)** yang ditampilkan berdasarkan kombinasi klasifikasi serasah dan parameter cuaca.
 
-## Batasan Sistem
+**Interpretasi hasil:** Skor indeks adalah nilai heuristik yang dibuat untuk prototipe akademik. **Nilai 0–100 tidak boleh diartikan sebagai persentase peluang terjadinya kebakaran**, kecuali metode tersebut telah dikalibrasi dan divalidasi untuk makna probabilistik.
 
-Model melakukan klasifikasi berdasarkan karakteristik visual citra serasah daun, sedangkan indeks kerawanan menggunakan formula heuristik eksperimental yang menggabungkan klasifikasi serasah dan estimasi cuaca Open-Meteo.
+**Catatan penggunaan:** GPS browser dapat memerlukan izin lokasi dan koneksi aman (HTTPS). Data cuaca bergantung pada koneksi internet, ketersediaan API, lokasi terpilih, dan karakteristik data yang disediakan Open-Meteo.
 
-Oleh karena itu, hasil aplikasi ini ditujukan sebagai prototipe akademik dan informasi pendukung, bukan sistem peringatan dini kebakaran hutan resmi.
+## 7. Deployment Menggunakan Streamlit Community Cloud
 
-## Repository
+Jika aplikasi belum ter-deploy, gunakan langkah berikut:
 
-Source Code: https://github.com/fall1113/forest-fire-risk-ai
+1. **Pastikan repository siap:** source code, file `requirements.txt`, dan model `.keras` (atau cara pemuatan model yang memang diterapkan) tersedia dan dapat diakses.
+2. Buka **[Streamlit Community Cloud](https://share.streamlit.io/)** dan masuk menggunakan akun GitHub yang memiliki akses ke repository.
+3. Pilih **Create app**, kemudian pilih deployment dari repository GitHub.
+4. Isi **repository** dengan `fall1113/forest-fire-risk-ai`, pilih **branch** yang digunakan (misalnya `main`), lalu tentukan **main file path** sesuai file utama aplikasi (misalnya `app.py`).
+5. Jika diperlukan, buka **Advanced settings** dan pilih versi Python yang kompatibel dengan TensorFlow/Keras yang dipakai.
+6. Klik **Deploy** dan pantau log instalasi dependency serta startup aplikasi.
+7. Setelah URL aplikasi aktif, **uji pengambilan cuaca, pemilihan lokasi, unggah citra, inferensi model, dan tampilan indeks**.
+8. Cantumkan URL aplikasi yang telah diuji pada bagian **Live Demo**.
 
-## Lisensi
+**Dokumentasi resmi:** [Deploy your app — Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
-Informasi lisensi mengikuti ketentuan yang ditetapkan pemilik repository.
+> **Jika aplikasi sudah berhasil di-deploy**, tidak perlu melakukan deployment baru hanya untuk memperbarui README. Perbarui `README.md` pada repository yang sama. Perubahan kode dan dependency yang dikirim ke branch deployment dapat memicu pembaruan aplikasi secara otomatis.
+
+## 8. Kendala Umum dan Solusi
+
+| Kendala | Pemeriksaan awal |
+|---|---|
+| `git` tidak dikenali | Pastikan Git sudah terpasang dan dapat dijalankan melalui terminal. |
+| `ModuleNotFoundError` | Aktifkan virtual environment dan pasang dependency dengan `pip install -r requirements.txt`. |
+| File model tidak ditemukan | Periksa keberadaan model dan penulisan path relatif terhadap root repository. |
+| Gagal memuat `.keras` | Periksa kompatibilitas versi TensorFlow/Keras serta format dan komponen model. |
+| Data cuaca tidak tampil | Periksa internet, koordinat, status Open-Meteo, dan log/error aplikasi. |
+| GPS tidak tersedia | Berikan izin lokasi pada browser atau gunakan input koordinat/peta manual. |
+| Deploy gagal | Periksa log Streamlit Cloud, file entrypoint, versi Python, dependency, dan akses file model. |
+
+## 9. Batasan Sistem
+
+- Model mengklasifikasikan **karakteristik visual serasah daun**, bukan mendeteksi api atau memprediksi kejadian kebakaran secara langsung.
+- Estimasi Indeks Kerawanan Lingkungan menggunakan **formula heuristik eksperimental** yang menggabungkan informasi klasifikasi serasah dan parameter cuaca.
+- Akurasi klasifikasi bergantung pada kualitas dan karakteristik data pelatihan, kondisi pencahayaan, sudut pengambilan gambar, serta kesesuaian citra pengguna dengan distribusi data pelatihan.
+- Informasi cuaca bersumber dari layanan eksternal dan tidak menggantikan pengukuran lapangan setempat.
+- Sistem ini ditujukan untuk **pembelajaran, penelitian, dan demonstrasi prototipe akademik**, bukan sebagai sistem peringatan dini atau dasar tunggal pengambilan keputusan keselamatan kebakaran hutan.
+
+## 10. Repository
+
+**Source code:** https://github.com/fall1113/forest-fire-risk-ai
+
+**Live demo:** https://forest-fire-risk-ai-gqm69kyqs5kapgnvrc3esr.streamlit.app/
+
+## 11. Lisensi
+
+Periksa file **`LICENSE`** pada repository jika tersedia. Apabila belum ada lisensi yang ditetapkan, hak penggunaan, modifikasi, dan distribusi kode mengikuti ketentuan pemilik repository.
